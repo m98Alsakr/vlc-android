@@ -25,17 +25,19 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Build VLC Release APK
+      - name: Initialize VLC build
         run: |
           chmod +x buildsystem/compile.sh
-          ./buildsystem/compile.sh --init --release
+          ./buildsystem/compile.sh --init
+
+      - name: Build APK
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: VLC-Android-APK
-          path: |
-            **/build/outputs/apk/**/*.apk
+          path: application/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 7
           
