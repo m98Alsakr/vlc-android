@@ -1,0 +1,41 @@
+
+name: Build VLC Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build VLC Release APK
+        run: |
+          chmod +x buildsystem/compile.sh
+          ./buildsystem/compile.sh --init --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VLC-Android-APK
+          path: |
+            **/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
+          
